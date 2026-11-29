@@ -1,12 +1,28 @@
 package portal
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"strings"
+
+	"github.com/PuerkitoBio/goquery"
 )
 
-func FetchLoginPage(client *Client) ([]byte, error) {
+type LoginForm struct {
+	Action string
+	Method string
+	Fields url.Values
+}
+
+type LoginPage struct {
+	BodyBytes []byte
+	URL       *url.URL
+}
+
+func FetchLoginPage(client *Client) (*LoginPage, error) {
 
 	res, err := client.Client.Get(client.BaseURL)
 	if err != nil {
@@ -47,5 +63,67 @@ func FetchLoginPage(client *Client) ([]byte, error) {
 		fmt.Println("Error in Reading the bytes")
 		return nil, err
 	}
-	return bodyBytes, nil
+	return &LoginPage{
+		BodyBytes: bodyBytes,
+		URL:       res.Request.URL,
+	}, nil
+}
+
+func ParseLoginPage(loginPageDetails *LoginPage) (*LoginForm, error) {
+	loginReader := bytes.NewReader(loginPageDetails.BodyBytes)
+	queryDocument, err := goquery.NewDocumentFromReader(loginReader)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse login page: %w", err)
+	}
+
+	forms := queryDocument.Find("form")
+
+	loginForm := forms.FilterFunction(func(i int, s *goquery.Selection) bool {
+		return s.Find(`input[name="username"]`).Length() > 0
+	})
+
+	if loginForm.Length() == 0 {
+		return nil, fmt.Errorf("No Login Form")
+	} else if loginForm.Length() > 1 {
+		return nil, fmt.Errorf("More than one logim Form")
+	}
+
+	action, present := loginForm.Attr("action")
+	if !present {
+		return nil, fmt.Errorf("Action not present in the Login Form")
+	}
+
+	method, present := loginForm.Attr("method")
+	if !present {
+		return nil, fmt.Errorf("Method not present in the Login Form")
+	}
+
+	if !strings.EqualFold(method, http.MethodPost) {
+		return nil, fmt.Errorf("Method is not POST")
+	}
+
+	fields := make(url.Values)
+
+	hiddenInputs := loginForm.Find(`input[type="hidden"]`)
+
+	hiddenInputs.Each(func(i int, s *goquery.Selection) {
+		name, present := s.Attr("name")
+		if !present || name == "" {
+			return
+		}
+
+		_, disabled := s.Attr("disabled")
+		if disabled == true {
+			return
+		}
+		value, _ := s.Attr("value")
+
+		fields.Add(name, value)
+	})
+
+	return &LoginForm{
+		Action: action,
+		Method: method,
+		Fields: fields,
+	}, nil
 }
