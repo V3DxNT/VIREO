@@ -121,9 +121,53 @@ func ParseLoginPage(loginPageDetails *LoginPage) (*LoginForm, error) {
 		fields.Add(name, value)
 	})
 
+	parsedUrl, err := loginPageDetails.URL.Parse(action)
+	if err != nil {
+		return nil, fmt.Errorf("Failed Parsing the URL %w", err)
+	}
+
+	actionString := parsedUrl.String()
+	actionString= strings.Trim(actionString," ")
+
 	return &LoginForm{
-		Action: action,
+		Action: actionString,
 		Method: method,
 		Fields: fields,
 	}, nil
+}
+
+type Dashboard struct {
+	DashboardBytes []byte
+	URL *url.URL
+
+}
+
+func Login(client *Client, form *LoginForm, usn string, dob string) (*Dashboard,error) {
+	form.Fields.Set("username", usn)
+	form.Fields.Set("dob", dob)
+
+	// form.Fields.Set("dd", "01")
+	// form.Fields.Set("mm", "07")
+	// form.Fields.Set("yyyy", "2005")
+
+	res, err := client.Client.PostForm(form.Action, form.Fields)
+	if err != nil {
+		return nil,fmt.Errorf("error in the Login %w", err)
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode != http.StatusOK {
+		return nil,fmt.Errorf("Error in the HTTPS Response in the Login")
+	}
+
+	dashboardBytes,err:=io.ReadAll(res.Body)
+	if err != nil {
+		return nil, fmt.Errorf("Failed in Reading the Login Resposne %w",err)
+	}
+
+	return &Dashboard{
+		DashboardBytes: dashboardBytes ,
+		URL : res.Request.URL,
+
+	},nil
 }
