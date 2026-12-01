@@ -1,10 +1,13 @@
 package main
 
 import (
-	"fmt"
+	"github.com/V3DxNT/VIREO/apps/scraper/server"
 )
 
 func main() {
-	fmt.Print("hi")
+	s := server.CreateServer()
 
+	server.RegisterRoutes(s)
+
+	s.Server.ListenAndServe()
 }
