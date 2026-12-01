@@ -26,9 +26,9 @@ func NewClient() (*Client, error) {
 		&http.Client{
 			Timeout: 50 * time.Second,
 			Jar:     jar,
-			CheckRedirect: func(req *http.Request, via []*http.Request) error {
-				return http.ErrUseLastResponse
-			},
+			// CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			// 	return http.ErrUseLastResponse
+			// },
 		},
 		BaseURL,
 	}
