@@ -127,7 +127,7 @@ func ParseLoginPage(loginPageDetails *LoginPage) (*LoginForm, error) {
 	}
 
 	actionString := parsedUrl.String()
-	actionString= strings.Trim(actionString," ")
+	actionString = strings.Trim(actionString, " ")
 
 	return &LoginForm{
 		Action: actionString,
@@ -138,11 +138,10 @@ func ParseLoginPage(loginPageDetails *LoginPage) (*LoginForm, error) {
 
 type Dashboard struct {
 	DashboardBytes []byte
-	URL *url.URL
-
+	URL            *url.URL
 }
 
-func Login(client *Client, form *LoginForm, usn string, dob string) (*Dashboard,error) {
+func Login(client *Client, form *LoginForm, usn string, dob string) (*Dashboard, error) {
 	form.Fields.Set("username", usn)
 	form.Fields.Set("dob", dob)
 
@@ -152,22 +151,21 @@ func Login(client *Client, form *LoginForm, usn string, dob string) (*Dashboard,
 
 	res, err := client.Client.PostForm(form.Action, form.Fields)
 	if err != nil {
-		return nil,fmt.Errorf("error in the Login %w", err)
+		return nil, fmt.Errorf("error in the Login %w", err)
 	}
 	defer res.Body.Close()
 
 	if res.StatusCode != http.StatusOK {
-		return nil,fmt.Errorf("Error in the HTTPS Response in the Login")
+		return nil, fmt.Errorf("Error in the HTTPS Response in the Login")
 	}
 
-	dashboardBytes,err:=io.ReadAll(res.Body)
+	dashboardBytes, err := io.ReadAll(res.Body)
 	if err != nil {
-		return nil, fmt.Errorf("Failed in Reading the Login Resposne %w",err)
+		return nil, fmt.Errorf("Failed in Reading the Login Resposne %w", err)
 	}
 
 	return &Dashboard{
-		DashboardBytes: dashboardBytes ,
-		URL : res.Request.URL,
-
-	},nil
+		DashboardBytes: dashboardBytes,
+		URL:            res.Request.URL,
+	}, nil
 }
