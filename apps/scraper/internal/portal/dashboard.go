@@ -11,18 +11,18 @@ import (
 )
 
 type DashboardData struct {
-	USN      string
-	Name     string
-	Subjects []Subject
+	USN      string    `json:"usn"`
+	Name     string    `json:"name"`
+	Subjects []Subject `json:"subjects"`
 }
 
 type Subject struct {
-	Code          string
-	Name          string
-	Attendance    float64
-	CIE           float64
-	AttendanceURL string
-	CIEURL        string
+	Code          string  `json:"code"`
+	Name          string  `json:"name"`
+	Attendance    float64 `json:"attendance"`
+	CIE           float64 `json:"cie"`
+	AttendanceURL string  `json:"-"`
+	CIEURL        string  `json:"-"`
 }
 
 var (
