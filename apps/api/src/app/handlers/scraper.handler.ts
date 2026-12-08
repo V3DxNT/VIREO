@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { DashboardData } from "../types/scraper.js";
+import type { DashboardData } from "../types/scraper.types.js";
 import { scrapeStudent } from "../services/scraper.js";
 
 const scrapeHandler = async (req: Request, res: Response): Promise<void> => {

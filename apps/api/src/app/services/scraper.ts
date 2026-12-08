@@ -1,7 +1,7 @@
 import type {
   ScrapeRequest,
   DashboardData,
-} from "../types/scraper.js";
+} from "../types/scraper.types.js";
 import { isDashboardData } from "../utils/checkDashboardData.js";
 
 async function scrapeStudent(

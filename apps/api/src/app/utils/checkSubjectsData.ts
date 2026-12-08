@@ -1,4 +1,4 @@
-import type { Subjects } from "../types/scraper.js";
+import type { Subjects } from "../types/scraper.types.js";
 
 function isSubject(data: unknown): data is Subjects {
   if (typeof data !== "object" || data === null) {

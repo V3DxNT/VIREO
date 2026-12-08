@@ -1,4 +1,4 @@
-import type { DashboardData } from "../types/scraper.js";
+import type { DashboardData } from "../types/scraper.types.js";
 import { isSubject } from "./checkSubjectsData.js";
 
 function isDashboardData(data: unknown): data is DashboardData {
