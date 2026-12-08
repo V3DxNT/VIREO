@@ -13,6 +13,7 @@ interface Subjects {
 
 interface DashboardData {
   usn: string;
+  name? : string;
   dob: string;
   subjects: Array<Subjects>;
 }
